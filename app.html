@@ -76,9 +76,12 @@
     <h2>Ouvrez cette page dans votre navigateur</h2>
     <p>Vous êtes dans le navigateur interne de l'application où vous avez cliqué.
        L'installation n'y est pas possible.</p>
+    <a class="bouton jaune masque" id="ouvrir-chrome"
+       href="intent://voitureprepa.fr/app#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fvoitureprepa.fr%2Fapp;end">
+       Ouvrir dans Chrome</a>
     <p id="inapp-instructions">Touchez les trois points en haut à droite, puis
        <b>« Ouvrir dans le navigateur »</b>.</p>
-    <button class="bouton jaune" id="copier-lien">Copier le lien</button>
+    <button class="bouton clair" id="copier-lien">Copier le lien</button>
   </div>
 
   <!-- Déjà installée -->
@@ -159,9 +162,14 @@
     montrer("bloc-installee");
   } else if (dansInApp) {
     montrer("bloc-inapp");
+    if (estAndroid) {
+      montrer("ouvrir-chrome");   // lien intent:// : saute directement dans Chrome
+    }
     var txt = document.getElementById("inapp-instructions");
     if (txt) {
-      if (estIOS) {
+      if (estAndroid) {
+        txt.innerHTML = "Si le bouton ci-dessus ne fait rien : touchez les trois points en haut à droite, puis <b>« Ouvrir dans le navigateur »</b>.";
+      } else if (estIOS) {
         txt.innerHTML = "Touchez les trois points en bas à droite, puis <b>« Ouvrir dans le navigateur »</b> (Safari).";
       } else {
         txt.innerHTML = "Touchez les trois points en haut à droite, puis <b>« Ouvrir dans le navigateur »</b> (Chrome).";
