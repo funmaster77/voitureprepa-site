@@ -83,6 +83,39 @@ Désormais : enregistrement réel en base, fil de discussion, réponse par email
 
 ## Nouveautés v30
 
+### Installation sur l'écran d'accueil (PWA)
+
+Un **bandeau d'invitation** apparaît en bas de l'écran sur mobile. Les
+navigateurs ne proposent presque jamais l'installation d'eux-mêmes : Chrome
+attend plusieurs visites espacées, Safari ne propose rien du tout. Sans
+invitation visible, la fonction existait sans être utilisée.
+
+Sur Android, le bouton déclenche l'installation native. Sur iPhone, aucune
+interface n'existe côté Apple : le bandeau explique le geste (Partager → Sur
+l'écran d'accueil). Rien ne s'affiche si l'application est déjà installée, si
+la personne a refusé dans les 60 derniers jours, sur ordinateur, ou dans
+l'administration.
+
+
+Le site devient installable : sur Android, Chrome propose « Installer
+l'application » ; sur iPhone, Partager → « Sur l'écran d'accueil ». Une icône
+VoiturePrepa se pose parmi les autres applications et le site s'ouvre en plein
+écran, sans barre d'adresse.
+
+Même site, même adresse, même base — rien n'est dupliqué. Fichiers ajoutés :
+`manifest.json`, `sw.js`, `hors-ligne.html` et les icônes dans
+`assets/img/pwa/`.
+
+**Choix technique important : le service worker est en « réseau d'abord ».**
+Un service worker sert habituellement sa copie locale pour gagner en vitesse —
+et c'est le piège classique : après une mise en ligne, des visiteurs continuent
+de voir l'ancienne version pendant des jours. Ici chaque requête part sur le
+réseau ; le cache ne sert qu'en cas de coupure. On renonce au gain de vitesse
+pour la certitude de ne jamais afficher une page périmée.
+
+En cas de problème, la procédure de retrait figure en fin de `sw.js` : quatre
+lignes à mettre en ligne et tous les navigateurs se désinscrivent d'eux-mêmes.
+
 ### Statut légal et pays d'immatriculation
 
 Deux champs **obligatoires** au dépôt d'une annonce voiture, affichés dans les
@@ -185,6 +218,22 @@ demande. Huit vues au maximum par carte.
 ---
 
 ## Correctifs v30
+
+### Pagination des annonces enfin fonctionnelle
+
+La barre « 1 2 » sous le listing était purement décorative : des liens `#` sans
+aucun gestionnaire, alors que la grille affichait de toute façon la totalité des
+annonces. Cliquer ne produisait rien.
+
+Elle pagine désormais réellement, 40 annonces par page : première et dernière
+page toujours accessibles, fenêtre glissante autour de la page courante, points
+de suspension au-delà de sept pages pour ne pas déborder sur téléphone. Un
+changement de filtre ramène en page 1 — rester en page 3 d'un résultat qui n'en
+compte plus qu'une donnait une grille vide sans explication. La barre disparaît
+quand il n'y a qu'une seule page.
+
+Effet de bord bienvenu : la page ne charge plus que 40 cartes au lieu de la
+totalité du catalogue, chacune embarquant jusqu'à huit photos.
 
 ### Annonces invisibles pour certains visiteurs
 

@@ -1,6 +1,6 @@
 # VoiturePrepa.fr — Marketplace voitures préparées
 
-Maquette **v14** du marketplace VoiturePrepa.fr — dédiée aux voitures sportives préparées pour le circuit et aux pièces performance.
+Version **v30** du marketplace VoiturePrepa.fr — dédiée aux voitures sportives préparées pour le circuit et aux pièces performance.
 
 ## Structure
 
@@ -40,4 +40,3 @@ Maquette **v14** du marketplace VoiturePrepa.fr — dédiée aux voitures sporti
 ## Auteur
 
 Thomas Ralet — 2026
-
