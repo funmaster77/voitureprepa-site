@@ -5138,5 +5138,24 @@ document.addEventListener("DOMContentLoaded", () => {
   // (gateLaunchPage l'a déjà fait si la page était gated, mais on couvre les autres cas).
   try { document.documentElement.classList.add('page-ready'); } catch(e){}
 });
+/* =====================================================================
+   v31 — Installation du site sur l'écran d'accueil (PWA)
+   ---------------------------------------------------------------------
+   L'enregistrement est volontairement tardif (après le chargement complet)
+   et entièrement optionnel : s'il échoue, ou si le navigateur ne le gère
+   pas, le site fonctionne exactement comme avant. Aucun affichage, aucune
+   donnée et aucun parcours ne dépendent de ce service worker.
+   ===================================================================== */
+(function () {
+  try {
+    if (!("serviceWorker" in navigator)) return;
+    if (location.protocol !== "https:" && location.hostname !== "localhost") return;
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js")
+        .catch(function (e) { console.warn("Service worker non enregistré :", e); });
+    });
+  } catch (e) { /* silencieux : jamais bloquant */ }
+})();
+
 // v28 — Fallback safety : si JS plante, on révèle quand même la page après 2s.
 try { setTimeout(function(){ document.documentElement.classList.add('page-ready'); }, 2000); } catch(e){}
