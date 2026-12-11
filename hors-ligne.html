@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hors connexion — VoiturePrepa.fr</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  body {
+    margin: 0; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: #f1f5f9; color: #1e293b; padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .carte {
+    background: #fff; max-width: 420px; width: 100%;
+    padding: 36px 28px; border-radius: 12px; text-align: center;
+    box-shadow: 0 4px 24px rgba(15, 23, 42, .08);
+  }
+  img { max-width: 220px; height: auto; margin-bottom: 18px; }
+  h1 { font-size: 20px; margin: 0 0 12px; color: #0f172a; }
+  p { font-size: 14.5px; line-height: 1.6; color: #475569; margin: 0 0 10px; }
+  button {
+    margin-top: 18px; padding: 13px 30px; border: none; border-radius: 8px;
+    background: #2a3bd0; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  button:hover { background: #1e2a9c; }
+  .note { font-size: 12.5px; color: #94a3b8; margin-top: 16px; }
+</style>
+<meta name="theme-color" content="#2a3bd0">
+</head>
+<body>
+  <div class="carte">
+    <img src="/assets/img/logo.png" alt="VoiturePrepa.fr">
+    <h1>Pas de connexion</h1>
+    <p>Votre téléphone n'arrive pas à joindre VoiturePrepa.fr pour le moment.</p>
+    <p>Les annonces ont besoin d'une connexion pour s'afficher — elles changent trop
+       souvent pour être conservées sur l'appareil.</p>
+    <button onclick="location.reload()">Réessayer</button>
+    <p class="note">Cette page s'affiche à la place du message d'erreur du navigateur.</p>
+  </div>
+</body>
+</html>
