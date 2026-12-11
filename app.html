@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer l'application VoiturePrepa.fr</title>
+<meta name="description" content="Installez l'application VoiturePrepa.fr sur votre téléphone en quelques secondes : annonces de voitures préparées et de pièces performance, accessibles depuis votre écran d'accueil.">
+<meta name="theme-color" content="#0b1033">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/assets/img/pwa/icone-192.png">
+<link rel="apple-touch-icon" href="/assets/img/pwa/apple-touch-icon.png">
+<meta property="og:title" content="Installer l'application VoiturePrepa.fr">
+<meta property="og:description" content="Les annonces de voitures préparées et de pièces performance, directement sur votre écran d'accueil.">
+<meta property="og:image" content="https://voitureprepa.fr/assets/img/pwa/icone-512.png">
+<meta property="og:url" content="https://voitureprepa.fr/app">
+<meta property="og:type" content="website">
+<style>
+  :root { --bleu:#2a3bd0; --bleu-fonce:#1e2a9c; --jaune:#ffd600; --encre:#0f172a; --gris:#64748b; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; padding:28px 18px 48px;
+    background:linear-gradient(180deg,#0b1033 0%,#141c4d 38%,#f1f5f9 38%,#f1f5f9 100%);
+    color:var(--encre);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .page { max-width:460px; margin:0 auto; }
+  .entete { text-align:center; color:#fff; padding-bottom:22px; }
+  .entete img { width:92px; height:92px; border-radius:22px; box-shadow:0 10px 28px rgba(0,0,0,.35); }
+  .entete h1 { font-size:21px; margin:16px 0 6px; }
+  .entete p { font-size:14px; margin:0; color:#c7cdf0; }
+  .carte {
+    background:#fff; border-radius:16px; padding:24px 20px;
+    box-shadow:0 6px 28px rgba(15,23,42,.10); margin-bottom:16px;
+  }
+  .carte h2 { font-size:17px; margin:0 0 12px; }
+  .carte p { font-size:14.5px; line-height:1.6; color:#475569; margin:0 0 10px; }
+  .bouton {
+    display:block; width:100%; padding:16px 20px; border:none; border-radius:10px;
+    background:var(--bleu); color:#fff; font-size:16px; font-weight:800; cursor:pointer;
+    text-align:center; text-decoration:none; margin-top:6px;
+  }
+  .bouton:hover { background:var(--bleu-fonce); }
+  .bouton.jaune { background:var(--jaune); color:#0f172a; }
+  .bouton.jaune:hover { background:#e6c200; }
+  .bouton.clair { background:#eef2ff; color:var(--bleu); }
+  .bouton.clair:hover { background:#e0e7ff; }
+  ol { margin:12px 0 0; padding-left:20px; font-size:14.5px; line-height:1.9; color:#334155; }
+  ol b { color:var(--encre); }
+  .alerte {
+    background:#fff7ed; border:1px solid #fed7aa; border-radius:12px;
+    padding:18px 16px; margin-bottom:16px;
+  }
+  .alerte h2 { font-size:16px; margin:0 0 8px; color:#9a3412; }
+  .alerte p { font-size:14px; line-height:1.6; color:#7c2d12; margin:0 0 8px; }
+  .lien-direct {
+    background:#f1f5f9; border:1px dashed #cbd5e1; border-radius:10px;
+    padding:14px 12px; margin:14px 0 10px; text-align:center;
+    font-size:17px; font-weight:800; color:var(--bleu); word-break:break-all;
+  }
+  .pied { text-align:center; font-size:12.5px; color:var(--gris); margin-top:22px; line-height:1.7; }
+  .pied a { color:var(--bleu); }
+  .masque { display:none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="entete">
+    <img src="/assets/img/pwa/icone-192.png" alt="VoiturePrepa.fr">
+    <h1>L'application VoiturePrepa.fr</h1>
+    <p>Les annonces de préparations et de pièces, sur votre écran d'accueil.</p>
+  </div>
+
+  <!-- Navigateur intégré (Instagram, Facebook, TikTok...) -->
+  <div class="alerte masque" id="bloc-inapp">
+    <h2>Ouvrez cette page dans votre navigateur</h2>
+    <p>Vous êtes dans le navigateur interne de l'application où vous avez cliqué.
+       L'installation n'y est pas possible.</p>
+    <p id="inapp-instructions">Touchez les trois points en haut à droite, puis
+       <b>« Ouvrir dans le navigateur »</b>.</p>
+    <button class="bouton jaune" id="copier-lien">Copier le lien</button>
+  </div>
+
+  <!-- Déjà installée -->
+  <div class="carte masque" id="bloc-installee">
+    <h2>L'application est déjà installée</h2>
+    <p>Vous l'utilisez en ce moment même. Retrouvez-la sur votre écran d'accueil.</p>
+    <a class="bouton" href="/index.html">Voir les annonces</a>
+  </div>
+
+  <!-- Android : installation en un clic -->
+  <div class="carte masque" id="bloc-android">
+    <h2>Installation en un geste</h2>
+    <p>L'application s'ajoute à votre écran d'accueil. Rien à télécharger sur un store,
+       aucun compte supplémentaire.</p>
+    <button class="bouton" id="btn-installer">Installer l'application</button>
+  </div>
+
+  <!-- Android sans invite automatique -->
+  <div class="carte masque" id="bloc-android-manuel">
+    <h2>Ajouter à l'écran d'accueil</h2>
+    <ol>
+      <li>Touchez le menu <b>⋮</b> en haut à droite de Chrome</li>
+      <li>Choisissez <b>« Ajouter à l'écran d'accueil »</b></li>
+      <li>Confirmez par <b>« Installer »</b></li>
+    </ol>
+  </div>
+
+  <!-- iPhone / iPad -->
+  <div class="carte masque" id="bloc-ios">
+    <h2>Sur iPhone et iPad</h2>
+    <ol>
+      <li>Touchez l'icône <b>Partager</b> en bas de Safari (le carré avec une flèche)</li>
+      <li>Faites défiler et choisissez <b>« Sur l'écran d'accueil »</b></li>
+      <li>Touchez <b>« Ajouter »</b></li>
+    </ol>
+    <p style="margin-top:12px;font-size:13px;color:#94a3b8">
+      L'installation n'est possible que depuis Safari.</p>
+  </div>
+
+  <!-- Ordinateur -->
+  <div class="carte masque" id="bloc-ordi">
+    <h2>Ouvrez ce lien sur votre téléphone</h2>
+    <p>L'installation se fait depuis le téléphone. Envoyez-vous ce lien, ou tapez-le
+       directement dans le navigateur de votre mobile :</p>
+    <div class="lien-direct">voitureprepa.fr/app</div>
+    <button class="bouton clair" id="btn-copier-ordi">Copier le lien</button>
+  </div>
+
+  <div class="pied">
+    VoiturePrepa.fr — annonces de véhicules préparés et de pièces performance<br>
+    <a href="/index.html">voitureprepa.fr</a>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LIEN = "https://voitureprepa.fr/app";
+  var ua = navigator.userAgent || "";
+
+  function montrer(id) { var e = document.getElementById(id); if (e) e.classList.remove("masque"); }
+  function cacher(id)  { var e = document.getElementById(id); if (e) e.classList.add("masque"); }
+
+  var estIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var estAndroid = /Android/i.test(ua);
+  var dansInstagram = /Instagram/i.test(ua);
+  var dansFacebook = /FBAN|FBAV/i.test(ua);
+  var dansTikTok = /BytedanceWebview|musical_ly|TikTok/i.test(ua);
+  var dansSnap = /Snapchat/i.test(ua);
+  var dansInApp = dansInstagram || dansFacebook || dansTikTok || dansSnap || /\bLine\/|Twitter|LinkedInApp/i.test(ua);
+
+  var dejaInstallee = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+  // --- Quel bloc afficher
+  if (dejaInstallee) {
+    montrer("bloc-installee");
+  } else if (dansInApp) {
+    montrer("bloc-inapp");
+    var txt = document.getElementById("inapp-instructions");
+    if (txt) {
+      if (estIOS) {
+        txt.innerHTML = "Touchez les trois points en bas à droite, puis <b>« Ouvrir dans le navigateur »</b> (Safari).";
+      } else {
+        txt.innerHTML = "Touchez les trois points en haut à droite, puis <b>« Ouvrir dans le navigateur »</b> (Chrome).";
+      }
+    }
+  } else if (estIOS) {
+    montrer("bloc-ios");
+  } else if (estAndroid) {
+    montrer("bloc-android-manuel");
+  } else {
+    montrer("bloc-ordi");
+  }
+
+  // --- Copier le lien (navigateur intégré)
+  var btnCopier = document.getElementById("copier-lien");
+  if (btnCopier) {
+    btnCopier.addEventListener("click", function () {
+      var fini = function () {
+        btnCopier.textContent = "Lien copié — collez-le dans Chrome ou Safari";
+        setTimeout(function () { btnCopier.textContent = "Copier le lien"; }, 4000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(LIEN).then(fini, function () { fini(); });
+      } else {
+        var z = document.createElement("textarea");
+        z.value = LIEN; document.body.appendChild(z); z.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(z); fini();
+      }
+    });
+  }
+
+  // --- Installation Android en un clic
+  var invite = null;
+  window.addEventListener("beforeinstallprompt", function (ev) {
+    ev.preventDefault();
+    invite = ev;
+    if (!dejaInstallee) { cacher("bloc-android-manuel"); montrer("bloc-android"); }
+  });
+
+  var btn = document.getElementById("btn-installer");
+  if (btn) {
+    btn.addEventListener("click", function () {
+      if (!invite) return;
+      invite.prompt();
+      invite.userChoice.then(function (res) {
+        if (res && res.outcome === "accepted") {
+          cacher("bloc-android");
+          montrer("bloc-installee");
+        }
+        invite = null;
+      });
+    });
+  }
+
+  window.addEventListener("appinstalled", function () {
+    cacher("bloc-android"); cacher("bloc-android-manuel"); cacher("bloc-ios");
+    montrer("bloc-installee");
+  });
+
+  // --- Copier le lien (ordinateur)
+  var btnOrdi = document.getElementById("btn-copier-ordi");
+  if (btnOrdi) {
+    btnOrdi.addEventListener("click", function () {
+      var fini = function () {
+        btnOrdi.textContent = "Lien copié";
+        setTimeout(function () { btnOrdi.textContent = "Copier le lien"; }, 3000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(LIEN).then(fini, fini);
+      } else { fini(); }
+    });
+  }
+
+  // --- Service worker (nécessaire pour que l'installation soit proposée)
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
