@@ -1163,12 +1163,24 @@ function trackPageView() {
 
     const isMobile = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent || "");
 
+    // v30 — Application installée : une PWA s'ouvre sans barre d'adresse (standalone).
+    //   C'est le seul signal dont dispose le site : ni Android ni iOS ne préviennent
+    //   d'une installation ou d'une désinstallation.
+    let enApp = false;
+    try {
+      enApp = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+           || navigator.standalone === true
+           || (window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches)
+           || (window.matchMedia && window.matchMedia("(display-mode: minimal-ui)").matches);
+    } catch (e) {}
+
     VP_SB.client.rpc("track_page_view", {
-      p_path:         path,
-      p_visitor_hash: _vpVisitorId(),
-      p_session_id:   _vpSessionId(),
-      p_referrer:     ref,
-      p_is_mobile:    isMobile
+      p_path:          path,
+      p_visitor_hash:  _vpVisitorId(),
+      p_session_id:    _vpSessionId(),
+      p_referrer:      ref,
+      p_is_mobile:     isMobile,
+      p_is_standalone: enApp
     }).then(function (r) {
       // Silencieux : une stat ratée ne doit jamais gêner la navigation.
       if (r && r.error) console.warn("trackPageView", r.error.message || r.error);
