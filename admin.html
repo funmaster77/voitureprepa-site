@@ -4355,12 +4355,22 @@ function renderStatsTab() {
 
   // v30 — L'analyse du poids des données se lance avec l'onglet
   setTimeout(() => { try { analyserPoidsDonnees(); } catch (e) {} }, 300);
+  // v30 — Compteur d'applications installées (PWA)
+  setTimeout(() => { try { chargerStatsApp(); } catch (e) {} }, 350);
   document.getElementById("stats-content").innerHTML = `
     <div class="admin-stats" style="margin-top:8px;">
       <div class="astat"><div class="n">${voitures}</div><div class="l">Annonces voitures</div></div>
       <div class="astat"><div class="n">${pieces}</div><div class="l">Annonces pièces</div></div>
       <div class="astat blue"><div class="n">${totalFavs}</div><div class="l">Mises en favori</div></div>
       <div class="astat ok"><div class="n">${revenusMoisStr}</div><div class="l">Revenus options (mois)</div></div>
+      <div class="astat blue"><div class="n" id="astat-app">…</div><div class="l">Applications installées</div></div>
+    </div>
+
+    <!-- v30 — Détail des installations de l'application (PWA) -->
+    <div id="app-installee" style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);
+         border-radius:8px;background:#fafbfc;font-size:13px;line-height:1.6;">
+      <strong style="font-size:14px;">📱 Application installée</strong>
+      <div id="app-installee-detail" class="text-muted" style="margin-top:6px;">Chargement…</div>
     </div>
 
     <!-- v30 — Maintenance du poids des données -->
@@ -4593,6 +4603,74 @@ function pageLabel(path) {
   p = p.replace(/\.html$/i, "");                     // /annonces.html -> /annonces
   if (!p) p = "/";
   return PAGE_LABELS[p] || p;                        // inconnue : on garde l'adresse
+}
+
+/* =====================================================================
+   v30 — APPLICATIONS INSTALLÉES (PWA)
+   ---------------------------------------------------------------------
+   Une application installée s'ouvre « en standalone », sans la barre
+   d'adresse du navigateur. C'est le seul signal disponible : ni Android
+   ni iOS ne préviennent le site d'une installation, et encore moins
+   d'une désinstallation. On compte donc les appareils distincts ayant
+   ouvert le site depuis l'application.
+     • Installées  = appareils l'ayant ouverte au moins une fois
+     • Actives 30j = appareils l'ayant ouverte le mois dernier
+   L'écart entre les deux est le meilleur indicateur des abandons.
+   ===================================================================== */
+async function chargerStatsApp() {
+  const tuile  = document.getElementById("astat-app");
+  const detail = document.getElementById("app-installee-detail");
+  if (!tuile && !detail) return;
+
+  if (typeof VP_SB === "undefined" || !VP_SB.client) {
+    if (tuile)  tuile.textContent = "—";
+    if (detail) detail.textContent = "Supabase non chargé — compteur indisponible.";
+    return;
+  }
+
+  try {
+    const { data, error } = await VP_SB.client.rpc("get_app_stats");
+    if (error) throw error;
+    const r = Array.isArray(data) ? data[0] : data;
+    if (!r) throw new Error("aucune donnée");
+
+    const inst = Number(r.installees)  || 0;
+    const a30  = Number(r.actives_30j) || 0;
+    const a7   = Number(r.actives_7j)  || 0;
+    const ouv  = Number(r.ouvertures_30j) || 0;
+
+    if (tuile) tuile.textContent = inst;
+
+    if (detail) {
+      if (!inst) {
+        detail.innerHTML = "Aucune installation détectée pour l'instant. "
+          + "Le compteur se remplira dès qu'un visiteur ouvrira le site depuis "
+          + "l'application ajoutée à son écran d'accueil "
+          + '(page d\'installation : <a href="/app" target="_blank">voitureprepa.fr/app</a>).';
+      } else {
+        const depuis = r.premiere_le
+          ? new Date(r.premiere_le).toLocaleDateString("fr-FR",
+              { day: "numeric", month: "long", year: "numeric" })
+          : null;
+        detail.innerHTML =
+          "<strong>" + inst + "</strong> appareil" + (inst > 1 ? "s ont" : " a")
+          + " ouvert l'application au moins une fois"
+          + (depuis ? " depuis le " + depuis : "") + ".<br>"
+          + "<strong>" + a30 + "</strong> actif" + (a30 > 1 ? "s" : "")
+          + " sur 30 jours · <strong>" + a7 + "</strong> sur 7 jours · "
+          + ouv + " ouverture" + (ouv > 1 ? "s" : "") + " de page sur 30 jours.<br>"
+          + '<span style="font-size:12px;">Une désinstallation n\'est pas détectable : '
+          + "l'écart entre le total et les actifs sur 30 jours reflète les abandons.</span>";
+      }
+    }
+  } catch (e) {
+    if (tuile)  tuile.textContent = "—";
+    if (detail) {
+      detail.textContent = (String(e.message || e).includes("get_app_stats"))
+        ? "Migration SQL non exécutée (sql/migration_app_installee.sql)."
+        : "Compteur indisponible : " + (e.message || e);
+    }
+  }
 }
 
 async function renderTrafficStats() {
