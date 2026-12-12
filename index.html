@@ -54,16 +54,55 @@
 </head>
 <body>
 
-<!-- v26 — Bandeau légal : interdiction de circulation des véhicules modifiés sur voie publique -->
-<div class="vp-legal-banner" role="alert" style="
-  background:#fff8e1; border-bottom:2px solid #f59e0b; color:#7c4a03;
-  padding:10px 20px; text-align:center; font-size:13.5px; line-height:1.5;">
-  ⚠️ <strong>Rappel légal</strong> — Il est <strong>interdit de circuler sur la voie publique</strong>
+<!-- v26 — Bandeau légal : interdiction de circulation des véhicules modifiés sur voie publique
+     v30 — Dans l'application installée (PWA), l'écran est précieux : le bandeau se replie
+           et n'affiche que « Rappel légal », dépliable d'une touche. Sur le site classique
+           il reste déplié, exactement comme avant. -->
+<style>
+  .vp-legal-banner {
+    background:#fff8e1; border-bottom:2px solid #f59e0b; color:#7c4a03;
+    padding:10px 20px; text-align:center; font-size:13.5px; line-height:1.5;
+  }
+  .vp-legal-banner > summary {
+    display:inline; list-style:none; cursor:default;
+  }
+  .vp-legal-banner > summary::-webkit-details-marker { display:none; }
+  .vp-legal-banner .vp-legal-fleche { display:none; }
+  /* Mode application : le résumé devient un bouton dépliable */
+  html.vp-app .vp-legal-banner { padding:9px 16px; }
+  html.vp-app .vp-legal-banner > summary {
+    cursor:pointer; font-weight:700; user-select:none;
+  }
+  html.vp-app .vp-legal-banner .vp-legal-fleche {
+    display:inline-block; margin-left:6px; font-size:11px; transition:transform .18s;
+  }
+  html.vp-app .vp-legal-banner[open] .vp-legal-fleche { transform:rotate(180deg); }
+  html.vp-app .vp-legal-banner .vp-legal-suite { display:block; margin-top:7px; }
+</style>
+<details class="vp-legal-banner" role="alert" open>
+  <summary>⚠️ <strong>Rappel légal</strong><span class="vp-legal-fleche">▼</span></summary>
+  <span class="vp-legal-suite">— Il est <strong>interdit de circuler sur la voie publique</strong>
   avec un véhicule préparé ou modifié non homologué. Véhicule destiné exclusivement à un usage
   sur <strong>circuit fermé / voie privée</strong>, sauf mise en conformité et homologation
   permettant son utilisation sur voie publique.
-  <a href="cgu.html#vehicules-modifies" style="color:#7c4a03;text-decoration:underline;font-weight:600;">En savoir plus</a>
-</div>
+  <a href="cgu.html#vehicules-modifies" style="color:#7c4a03;text-decoration:underline;font-weight:600;">En savoir plus</a></span>
+</details>
+<script>
+  // Replie le bandeau uniquement dans l'application installée (ouverte sans barre d'adresse).
+  (function () {
+    try {
+      var app = (window.matchMedia && (
+                   window.matchMedia("(display-mode: standalone)").matches ||
+                   window.matchMedia("(display-mode: fullscreen)").matches ||
+                   window.matchMedia("(display-mode: minimal-ui)").matches))
+                || navigator.standalone === true;
+      if (!app) return;
+      document.documentElement.classList.add("vp-app");
+      var d = document.querySelector(".vp-legal-banner");
+      if (d) d.removeAttribute("open");
+    } catch (e) {}
+  })();
+</script>
 
 <section class="hero">
   <!-- v30 — Appel à l'inscription, placé avant le titre : c'est l'action qui compte
