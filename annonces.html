@@ -3,6 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  /* v30 — Marque la page quand elle tourne dans l'application installée (sans barre
+     d'adresse). Posé ici, avant tout affichage : la mise en page compacte s'applique
+     dès le premier rendu, sans sursaut. */
+  (function(){try{
+    var m=window.matchMedia;
+    if((m&&(m("(display-mode: standalone)").matches||m("(display-mode: fullscreen)").matches||m("(display-mode: minimal-ui)").matches))||navigator.standalone===true){
+      document.documentElement.className+=" vp-app";
+    }
+  }catch(e){}})();
+</script>
 <title>Annonces — VoiturePrepa.fr</title>
 <meta name="description" content="Parcourez les annonces de voitures préparées, sportives et pièces de performance. Filtres par marque, stage, budget et région sur VoiturePrepa.fr.">
 <link rel="canonical" href="https://voitureprepa.fr/annonces.html">
@@ -102,6 +113,27 @@
     .stage-filter { font-size:12.5px; padding:4px 11px; }
     .stage-bar .stage-bar-titre { width:100%; margin-bottom:2px; }
   }
+  /* v30 — Mise en page compacte dans l'application installée : l'écran d'un
+     téléphone en mode application n'a pas de barre d'adresse à compenser, mais
+     chaque pixel vertical compte avant d'atteindre les annonces. */
+  html.vp-app .breadcrumb { padding:5px 0 2px; font-size:12px; }
+  html.vp-app .quick-actions { margin:0 0 7px; }
+  html.vp-app .quick-actions .btn-quick { padding:7px 10px; }
+  html.vp-app .stage-bar { margin:0 0 7px; gap:4px; }
+  html.vp-app .stage-bar .stage-bar-titre { font-size:12.5px; margin-bottom:0; }
+  html.vp-app .stage-filter { font-size:12px; padding:3px 9px; }
+  html.vp-app .listing-toolbar {
+    padding:7px 11px; margin-bottom:9px; gap:6px;
+    flex-wrap:nowrap; justify-content:space-between; align-items:center;
+  }
+  html.vp-app .toolbar-count { font-size:14px; }
+  html.vp-app .toolbar-actions { gap:6px; flex-wrap:nowrap; }
+  html.vp-app .toolbar-actions label { font-size:12px !important; white-space:nowrap; }
+  html.vp-app .toolbar-actions .form-select { padding:4px 6px !important; font-size:12px; }
+  html.vp-app .toolbar-actions .btn { padding:5px 9px; font-size:12px; white-space:nowrap; }
+  /* Libellés longs retirés dans l'application : le menu affiche déjà « Plus récentes »,
+     et l'icône 🗺️ suffit à identifier la carte. Tout tient alors sur une seule ligne. */
+  html.vp-app .tb-long { display:none; }
   /* Sur grand écran, les neuf niveaux tiennent sur une seule ligne : « Swap moteur »
      reste ainsi à côté de Stage 4 au lieu de basculer seul à la ligne suivante. */
   @media (min-width:1150px) {
@@ -346,7 +378,7 @@
       <div class="listing-toolbar">
         <div class="toolbar-count" id="result-count">— annonces</div>
         <div class="toolbar-actions">
-          <label style="font-size:14px;">Trier par :
+          <label style="font-size:14px;"><span class="tb-long">Trier par :</span>
             <select id="sort" class="form-select" style="display:inline-block;width:auto;padding:6px 8px;">
               <option value="recent">Plus récentes</option>
               <option value="prix-asc">Prix croissant</option>
@@ -354,7 +386,7 @@
               <option value="km-asc">Km croissant</option>
             </select>
           </label>
-          <button class="btn btn-outline btn-sm" onclick="toggleMap()">🗺️ Vue carte</button>
+          <button class="btn btn-outline btn-sm" onclick="toggleMap()">🗺️ <span class="tb-long">Vue </span>carte</button>
         </div>
       </div>
 
