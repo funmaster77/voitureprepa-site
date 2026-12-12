@@ -72,15 +72,31 @@
     font-weight:700; color:var(--text); font-size:13.5px; margin-right:2px;
   }
   .stage-filter {
-    font-family:inherit; font-size:13px; font-weight:600; color:var(--text-muted);
-    background:#fff; border:1.5px solid var(--border); border-radius:999px;
-    padding:5px 13px; cursor:pointer; white-space:nowrap;
-    transition:background .12s, border-color .12s, color .12s;
+    font-family:inherit; font-size:13px; font-weight:700; white-space:nowrap;
+    border-radius:999px; padding:5px 13px; cursor:pointer;
+    background:var(--ton-fond,#f3f4f6);
+    border:1.5px solid var(--ton-bord,#d7dae0);
+    color:var(--ton-texte,#4b5563);
+    transition:box-shadow .12s, transform .08s, background .12s;
   }
-  .stage-filter:hover { background:var(--bg-alt); }
+  .stage-filter:hover { box-shadow:0 2px 7px rgba(0,0,0,.10); }
+  .stage-filter:active { transform:scale(.97); }
   .stage-filter[aria-pressed="true"] {
-    background:var(--orange-light); border-color:var(--orange); color:var(--text);
+    background:var(--ton-actif,#e5e7eb);
+    border-color:var(--ton-texte,#4b5563);
+    box-shadow:0 0 0 2px var(--ton-fond,#f3f4f6);
   }
+  /* Échelle de teintes claires : du neutre (Stock) au plus chaud (Stage 4),
+     puis violet pour le swap moteur, qui n'est pas un niveau de préparation. */
+  .stage-filter[data-stage="Stock"]       { --ton-fond:#f4f5f7; --ton-bord:#dcdfe4; --ton-texte:#5b6472; --ton-actif:#e4e7ec; }
+  .stage-filter[data-stage="Stage 0"]     { --ton-fond:#eef1fd; --ton-bord:#c9d1f7; --ton-texte:#3a49c4; --ton-actif:#dbe1fb; }
+  .stage-filter[data-stage="Stage 1"]     { --ton-fond:#e7ecfc; --ton-bord:#bcc7f4; --ton-texte:#2a3bd0; --ton-actif:#d2dbf9; }
+  .stage-filter[data-stage="Stage 1+"]    { --ton-fond:#e3f2fb; --ton-bord:#b6dcf1; --ton-texte:#1a6c9c; --ton-actif:#cfe8f7; }
+  .stage-filter[data-stage="Stage 2"]     { --ton-fond:#e6f7ef; --ton-bord:#b5e4ce; --ton-texte:#157a50; --ton-actif:#d1f0e2; }
+  .stage-filter[data-stage="Stage 2+"]    { --ton-fond:#fbf5de; --ton-bord:#eedfa6; --ton-texte:#8a6a06; --ton-actif:#f6ecc5; }
+  .stage-filter[data-stage="Stage 3"]     { --ton-fond:#fdefe1; --ton-bord:#f6d5b2; --ton-texte:#a85a12; --ton-actif:#fbe2cb; }
+  .stage-filter[data-stage="Stage 4"]     { --ton-fond:#fdeae7; --ton-bord:#f5c5bf; --ton-texte:#b3291f; --ton-actif:#fbd7d2; }
+  .stage-filter[data-stage="Swap moteur"] { --ton-fond:#f4ecfd; --ton-bord:#dfc9f5; --ton-texte:#6b21a8; --ton-actif:#eaddfa; }
   @media (max-width:900px) {
     .stage-bar { gap:5px; }
     .stage-filter { font-size:12.5px; padding:4px 11px; }
