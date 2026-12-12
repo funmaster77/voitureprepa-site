@@ -63,6 +63,29 @@
     background:var(--orange-light); border-color:var(--orange); color:var(--text);
   }
   .badge-filter .badge { font-size:11.5px; padding:3px 8px; }
+  /* v30 — Filtres rapides par niveau de préparation, au-dessus des résultats */
+  .stage-bar {
+    display:flex; flex-wrap:wrap; align-items:center; gap:6px;
+    margin:0 0 12px;
+  }
+  .stage-bar .stage-bar-titre {
+    font-weight:700; color:var(--text); font-size:13.5px; margin-right:2px;
+  }
+  .stage-filter {
+    font-family:inherit; font-size:13px; font-weight:600; color:var(--text-muted);
+    background:#fff; border:1.5px solid var(--border); border-radius:999px;
+    padding:5px 13px; cursor:pointer; white-space:nowrap;
+    transition:background .12s, border-color .12s, color .12s;
+  }
+  .stage-filter:hover { background:var(--bg-alt); }
+  .stage-filter[aria-pressed="true"] {
+    background:var(--orange-light); border-color:var(--orange); color:var(--text);
+  }
+  @media (max-width:900px) {
+    .stage-bar { gap:5px; }
+    .stage-filter { font-size:12.5px; padding:4px 11px; }
+    .stage-bar .stage-bar-titre { width:100%; margin-bottom:2px; }
+  }
 </style>
 </head>
 <body>
@@ -293,6 +316,11 @@
         <a href="inspection.html" class="insp-legend-link" id="badge-info-link">En savoir plus ›</a>
       </div>
 
+      <!-- v30 — Filtres rapides par niveau de préparation (voitures uniquement) -->
+      <div class="stage-bar" id="stage-bar" style="display:none;">
+        <span class="stage-bar-titre">⚙️ Préparation :</span>
+      </div>
+
       <div class="listing-toolbar">
         <div class="toolbar-count" id="result-count">— annonces</div>
         <div class="toolbar-actions">
@@ -455,6 +483,7 @@ function initPage() {
   fillSelect($("#f-marque"), Object.keys(DATA.marques_models), "Toutes");
   fillSelect($("#f-cat-voiture"), DATA.categories_voiture, "Toutes");
   fillSelect($("#f-stage"), DATA.stages.map(s=>s.stage), "Tous");
+  construireBarreStages();
   fillSelect($("#f-couleur"), DATA.couleurs, "Toutes");
   fillRegionSelect($("#f-region"), "Toutes régions");
   fillSelect($("#f-departement"), DATA.departements.map(d=>({value:d.code,label:d.code+" - "+d.name})), "Tous");
@@ -681,8 +710,53 @@ function setBadgeFilter(badge, on){
   if (el) el.setAttribute("aria-pressed", on ? "true" : "false");
 }
 
+/* v30 — BARRE DE FILTRES RAPIDES PAR NIVEAU DE PRÉPARATION
+   -------------------------------------------------------------------------
+   Les mêmes valeurs que le menu « Stage » du panneau de filtres, mais en
+   boutons directement au-dessus des résultats, comme les filtres par badge.
+   Un seul niveau à la fois : la barre pilote le menu #f-stage, qui reste la
+   source de vérité. Recliquer sur le bouton actif enlève le filtre.
+   Réservée aux voitures : les pièces n'ont pas de niveau de préparation. */
+function construireBarreStages(){
+  const bar = document.getElementById("stage-bar");
+  if (!bar) return;
+  if (currentType !== "voiture") { bar.style.display = "none"; return; }
+
+  bar.querySelectorAll(".stage-filter").forEach(b => b.remove());
+  (DATA.stages || []).forEach(s => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "stage-filter";
+    b.dataset.stage = s.stage;
+    b.textContent = s.stage;
+    if (s.desc) b.title = s.desc;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => {
+      const sel = $("#f-stage");
+      if (!sel) return;
+      sel.value = (sel.value === s.stage) ? "" : s.stage;   // reclic = retrait du filtre
+      syncBarreStages();
+      clearFiltersDirty();
+      renderResults();                 // immédiat, même sur mobile : un bouton = un filtre
+    });
+    bar.appendChild(b);
+  });
+  bar.style.display = "flex";
+  syncBarreStages();
+}
+
+// Aligne l'état visuel des boutons sur la valeur du menu #f-stage
+function syncBarreStages(){
+  const sel = $("#f-stage");
+  const courant = sel ? sel.value : "";
+  document.querySelectorAll(".stage-filter").forEach(b => {
+    b.setAttribute("aria-pressed", b.dataset.stage === courant ? "true" : "false");
+  });
+}
+
 function applyFilters(){
   clearFiltersDirty();
+  syncBarreStages();
   renderResults();
   // v17 — Sur mobile, replie automatiquement le panneau filtres pour laisser voir les résultats
   if (window.innerWidth <= 900) {
@@ -702,6 +776,7 @@ function resetFilters(){
     else el.value="";
   });
   $$(".badge-filter").forEach(b => b.setAttribute("aria-pressed", "false"));
+  syncBarreStages();
   // Les listes Région et Département avaient pu être restreintes à un pays :
   // on les rouvre en entier, sinon la remise à zéro serait incomplète.
   fillRegionSelect($("#f-region"), "Toutes régions");
@@ -921,6 +996,9 @@ function allerPage(n) {
 }
 
 function renderResults(){
+  // v30 — La barre « Préparation » reflète toujours le menu Stage, quelle que soit
+  //   la façon dont il a été rempli (URL, recherche sauvegardée, panneau de filtres).
+  try { syncBarreStages(); } catch (e) {}
   // Listing public : uniquement les annonces approuvees par l'admin et non expirees
   // v15 : MOCK_ADS (demos) + loadUserAds() (cache Supabase)
   const _all = MOCK_ADS.concat(typeof loadUserAds === "function" ? loadUserAds() : []);
