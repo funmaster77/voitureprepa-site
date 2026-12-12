@@ -102,6 +102,12 @@
     .stage-filter { font-size:12.5px; padding:4px 11px; }
     .stage-bar .stage-bar-titre { width:100%; margin-bottom:2px; }
   }
+  /* Sur grand écran, les neuf niveaux tiennent sur une seule ligne : « Swap moteur »
+     reste ainsi à côté de Stage 4 au lieu de basculer seul à la ligne suivante. */
+  @media (min-width:1150px) {
+    .stage-bar { flex-wrap:nowrap; gap:5px; }
+    .stage-filter { font-size:12.5px; padding:5px 10px; }
+  }
 </style>
 </head>
 <body>
